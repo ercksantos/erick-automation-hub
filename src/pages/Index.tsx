@@ -5,6 +5,7 @@ import { Inside } from "@/components/site/Inside";
 import { Award } from "@/components/site/Award";
 import { Quote } from "@/components/site/Quote";
 import { Work } from "@/components/site/Work";
+import { Taveli } from "@/components/site/Taveli";
 import { Steps } from "@/components/site/Steps";
 import { About } from "@/components/site/About";
 import { Contact } from "@/components/site/Contact";
@@ -43,6 +44,7 @@ const Index = () => {
         <Award />
         <Quote />
         <Work />
+        <Taveli />
         <Steps />
         <About />
         <Contact />

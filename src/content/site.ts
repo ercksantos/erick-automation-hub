@@ -37,6 +37,7 @@ export const SECOES = [
   { id: "premio", nome: "prêmio" },
   { id: "frase", nome: "princípio" },
   { id: "projetos", nome: "projetos" },
+  { id: "taveli", nome: "em construção" },
   { id: "como-trabalho", nome: "como trabalho" },
   { id: "sobre", nome: "sobre" },
   { id: "contato", nome: "contato" },
@@ -299,6 +300,39 @@ export const PROJETOS: Projeto[] = [
     link: { url: SITE.instagram.url, rotulo: `Ver no ${SITE.instagram.handle}` },
   },
 ];
+
+/* ---------- Taveli: produto próprio em desenvolvimento ---------- */
+// Produto do Erick (não é da Yadah). Fonte: C:projetosparecer-descritivo (PLAN.md, PRODUCT.md).
+// Sem números de testes internos, sem link do app (beta fechado) e sem promessa de data além do
+// plano declarado: beta com as aulas de 2027.
+export const TAVELI = {
+  nome: "Taveli",
+  status: "Em desenvolvimento",
+  lede:
+    "Um assistente para professoras de Educação Infantil. Ela registra o dia a dia da turma por áudio no WhatsApp, o Taveli organiza cada observação por criança e por campo de experiência da BNCC e, no fim do semestre, escreve o parecer descritivo só com o que foi observado de verdade.",
+  porque:
+    "Nasceu dentro de casa: minha mãe é professora de Educação Infantil. A dor dela não era escrever o parecer, era chegar ao fim do semestre sem registro de cada criança.",
+  pontos: [
+    "Registro por áudio ou texto no WhatsApp, sem instalar nada",
+    "Mapa da turma mostra quem está sem registro em cada campo",
+    "Parecer escrito só a partir das observações, entregue em Word",
+    "A IA nunca vê o nome nem a foto da criança",
+  ],
+  conversa: [
+    { de: "prof", audio: "0:12", hora: "09:41" },
+    { de: "prof", texto: "O Davi montou a torre sozinho hoje e chamou os colegas pra ver", hora: "09:42" },
+    { de: "taveli", texto: "Registrado para Davi.\nCampo: O eu, o outro e o nós (EO)", hora: "09:42" },
+    { de: "taveli", texto: "Esta semana ainda falta registro de 4 crianças em Corpo, gestos e movimentos.", hora: "09:42" },
+  ] as { de: "prof" | "taveli"; texto?: string; audio?: string; hora: string }[],
+  etapas: [
+    { titulo: "Diário pelo WhatsApp", texto: "Áudio vira texto na minha própria infraestrutura e cada observação vai para a criança certa.", estado: "ok" },
+    { titulo: "Painel da turma", texto: "Hoje, crianças, mapa de lacunas e registro pelo celular, instalável como app.", estado: "ok" },
+    { titulo: "Parecer descritivo", texto: "Texto em quatro partes, sem frase repetida entre as crianças, exportado em Word.", estado: "ok" },
+    { titulo: "Fechamento do beta", texto: "Avisos de erro, saúde do sistema e os últimos ajustes antes das professoras entrarem.", estado: "run" },
+    { titulo: "Beta com professoras", texto: "Começa com as aulas de 2027, em turmas reais.", estado: "wait" },
+    { titulo: "Planejamento semanal", texto: "O próximo módulo, decidido junto com quem estiver usando.", estado: "wait" },
+  ] as { titulo: string; texto: string; estado: "ok" | "run" | "wait" }[],
+};
 
 /* ---------- como trabalho ---------- */
 export const PASSOS = [
