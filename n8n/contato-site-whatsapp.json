@@ -1,0 +1,102 @@
+{
+  "name": "Site Erick.AI · Contato + WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contato-site",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1",
+      "name": "Webhook do site",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "contato-site"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Classifica o pedido do lead por palavra-chave (sem LLM) e monta a mensagem do WhatsApp.\nconst b = $json.body ?? $json;\nconst nome = String(b.name ?? b.nome ?? '').trim();\nconst primeiro = nome.split(/\\s+/)[0] || '';\nconst msg = String(b.message ?? b.mensagem ?? '').trim();\nlet tel = String(b.whatsapp ?? b.telefone ?? '').replace(/\\D/g, '');\nif (tel.length === 10 || tel.length === 11) tel = '55' + tel;\n\nconst txt = msg.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\nconst TEMAS = {\n  ia: ['ia', 'inteligencia artificial', 'agente', 'chatbot', 'bot', 'robo', 'automatizar atendimento', 'responder', 'fora do horario', 'whatsapp', 'atendimento', 'gpt'],\n  agendamento: ['agenda', 'agendamento', 'agendar', 'horario', 'marcar', 'consulta', 'lembrete', 'remarcar', 'falta'],\n  crm: ['crm', 'funil', 'lead', 'follow', 'vendas', 'venda', 'pipeline', 'cliente perdido', 'perco cliente', 'kanban', 'comercial'],\n  planilha: ['planilha', 'excel', 'sheets', 'controle manual', 'anotar', 'caderno'],\n  sistema: ['sistema', 'do zero', 'software', 'aplicativo', 'app', 'plataforma', 'estoque', 'cobranca', 'financeiro', 'erp', 'conferencia', 'aprovacao'],\n  site: ['site', 'landing', 'pagina', 'loja virtual']\n};\nconst pontos = Object.fromEntries(Object.entries(TEMAS).map(([t, ws]) => [t, ws.filter(w => new RegExp(`\\\\b${w}`).test(txt)).length]));\nconst [tema, max] = Object.entries(pontos).sort((a, b) => b[1] - a[1])[0];\nconst categoria = max > 0 ? tema : 'geral';\n\nconst oi = `Oi${primeiro ? ', ' + primeiro : ''}! Aqui é o Erick, da Erick.AI. Recebi sua mensagem pelo site.`;\nconst CORPO = {\n  ia: 'Vi que você quer um atendimento que responda sozinho no WhatsApp. É exatamente o que eu construo: um agente de IA que tira dúvida, qualifica e passa para a sua equipe quando precisa.',\n  agendamento: 'Vi que o seu ponto é agenda. Dá para o próprio WhatsApp oferecer horário, marcar, remarcar e mandar lembrete, sem ninguém da equipe precisar ficar nisso.',\n  crm: 'Vi que o seu ponto é organizar os leads e o funil. Eu construo CRM sob medida, em cima do jeito que a sua equipe já vende, com etapa, histórico e lembrete de follow-up.',\n  planilha: 'Vi que hoje isso vive em planilha. É um dos casos que eu mais resolvo: transformar a planilha num sistema com regra, histórico e quem pode mexer em quê.',\n  sistema: 'Vi que você precisa de um sistema para um processo do seu negócio. Eu construo do zero, em cima de como a sua empresa funciona hoje.',\n  site: 'Vi que o seu ponto é o site. Eu faço página rápida que leva a pessoa direto para a conversa no WhatsApp e registra de onde ela veio.',\n  geral: 'Quero entender melhor o seu caso.'\n};\nconst fim = 'Pode me contar em poucas palavras como isso funciona hoje na sua empresa? A partir disso eu te mostro um caminho.';\nconst texto = `${oi}\\n\\n${CORPO[categoria]}\\n\\n${fim}`;\n\nreturn [{ json: { nome, telefone: tel, mensagem: msg, categoria, pontos: JSON.stringify(pontos), texto, origem: b.origem ?? 'site', recebido_em: new Date().toISOString() } }];"
+      },
+      "id": "a2",
+      "name": "Classifica e monta mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": { "__rl": true, "value": "F83FIZQQfHNeOfVC", "mode": "id" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Salva em site_contatos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [480, 0]
+    },
+    {
+      "parameters": { "amount": 20 },
+      "id": "a4",
+      "name": "Espera 20s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [720, 0],
+      "webhookId": "espera-contato-site"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose" },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Classifica e monta mensagem').item.json.telefone.length }}",
+              "rightValue": 12,
+              "operator": { "type": "number", "operation": "gte" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a5",
+      "name": "Telefone válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [960, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://SUA-EVOLUTION/message/sendText/SUA-INSTANCIA",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Classifica e monta mensagem').item.json.telefone, text: $('Classifica e monta mensagem').item.json.texto, delay: 1200 }) }}",
+        "options": {}
+      },
+      "id": "a6",
+      "name": "Evolution · envia WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, -100]
+    }
+  ],
+  "connections": {
+    "Webhook do site": { "main": [[{ "node": "Classifica e monta mensagem", "type": "main", "index": 0 }]] },
+    "Classifica e monta mensagem": { "main": [[{ "node": "Salva em site_contatos", "type": "main", "index": 0 }]] },
+    "Salva em site_contatos": { "main": [[{ "node": "Espera 20s", "type": "main", "index": 0 }]] },
+    "Espera 20s": { "main": [[{ "node": "Telefone válido?", "type": "main", "index": 0 }]] },
+    "Telefone válido?": { "main": [[{ "node": "Evolution · envia WhatsApp", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
