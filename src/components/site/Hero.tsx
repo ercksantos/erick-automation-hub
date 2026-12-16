@@ -7,7 +7,7 @@ import { FLOW_ICONS } from "./FlowIcons";
 
 // O hero é um fluxo de automação rodando de verdade na tela: o título chega como
 // resposta de IA em streaming, e ao lado um canvas monta os nós, liga os fios e
-// executa atendimentos em loop (mensagem, roteador, agente, CRM), com o log
+// executa atendimentos em loop (mensagem, agente de IA, ferramenta, CRM), com o log
 // escrevendo cada passo. Com mouse dá para arrastar os nós e os fios acompanham.
 
 const TITULO = [
@@ -19,6 +19,8 @@ const TITULO = [
 const TOKEN_AT = [0, 0.07, 0.19, 0.25, 0.38, 0.47];
 
 const nomeDo = (id: string) => (HERO_NOS.find((n) => n.id === id)?.nome ?? id).toLowerCase();
+// quem escreve a resposta no log: o agente, ou a equipe quando uma pessoa assume
+const quemResponde = (r: { ia: boolean; usa: string }) => (r.ia ? "agente" : nomeDo(r.usa));
 
 type Fio = { from: string; to: string; base: SVGPathElement; lit: SVGPathElement };
 
@@ -148,15 +150,15 @@ export const Hero = () => {
       /* ---------- movimento reduzido: o fluxo já aparece executado ---------- */
       if (reduce) {
         const r = HERO_EXECUCOES[0];
-        ["whatsapp", "roteador", r.rota, "crm"].forEach((id) => setNode(id, "ok"));
-        ["agenda", "duvidas", "equipe"].filter((id) => id !== r.rota).forEach((id) => nodes.get(id)!.classList.add("is-off"));
-        [fio("whatsapp", "roteador"), fio("roteador", r.rota), fio(r.rota, "crm")].forEach((f) => gsap.set(f.lit, { strokeDashoffset: 0 }));
+        ["whatsapp", "agente", r.usa, "crm"].forEach((id) => setNode(id, "ok"));
+        ["agenda", "base", "equipe"].filter((id) => id !== r.usa).forEach((id) => nodes.get(id)!.classList.add("is-off"));
+        [fio("whatsapp", "agente"), fio("agente", r.usa), fio(r.usa, "crm")].forEach((f) => gsap.set(f.lit, { strokeDashoffset: 0 }));
         msgText.textContent = r.mensagem;
         msgTime.textContent = r.hora;
         gsap.set(msg, { autoAlpha: 1 });
         log(`${r.hora}:01`, "whatsapp", `"${r.mensagem}"`, "msg");
-        log(`${r.hora}:02`, "roteador", `rota → ${nomeDo(r.rota)}`);
-        log(`${r.hora}:04`, nomeDo(r.rota), r.saida, r.ia ? "ia" : "");
+        log(`${r.hora}:02`, "agente", r.passo);
+        log(`${r.hora}:04`, quemResponde(r), r.saida, r.ia ? "ia" : "");
         log(`${r.hora}:05`, "crm", r.crm);
         return () => {
           ro.disconnect();
@@ -190,8 +192,8 @@ export const Hero = () => {
         const palavras = r.saida.split(" ");
         const fala = { n: 0 };
         let atual: HTMLSpanElement | null = null;
-        const outras = ["agenda", "duvidas", "equipe"].filter((id) => id !== r.rota);
-        const acesos = () => [fio("whatsapp", "roteador"), fio("roteador", r.rota), fio(r.rota, "crm")].map((f) => f.lit);
+        const outras = ["agenda", "base", "equipe"].filter((id) => id !== r.usa);
+        const acesos = () => [fio("whatsapp", "agente"), fio("agente", r.usa), fio(r.usa, "crm")].map((f) => f.lit);
 
         return gsap
           .timeline()
@@ -204,20 +206,20 @@ export const Hero = () => {
           .fromTo(msg, { autoAlpha: 0, scale: 0.85, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(2)" }, 0)
           .call(() => void log(seg(1), "whatsapp", `"${r.mensagem}"`, "msg"), [], 0.35)
           .call(() => setNode("whatsapp", "ok"), [], 0.65)
-          .add(viagem(fio("whatsapp", "roteador"), 0.6), 0.65)
-          .call(() => setNode("roteador", "run"), [], 1.25)
+          .add(viagem(fio("whatsapp", "agente"), 0.6), 0.65)
+          .call(() => setNode("agente", "run"), [], 1.25)
           .call(
             () => {
-              setNode("roteador", "ok");
+              setNode("agente", "ok");
               outras.forEach((id) => nodes.get(id)!.classList.add("is-off"));
-              log(seg(2), "roteador", `rota → ${nomeDo(r.rota)}`);
+              log(seg(2), "agente", r.passo);
             },
             [],
             1.85
           )
-          .add(viagem(fio("roteador", r.rota), 0.6), 1.85)
-          .call(() => setNode(r.rota, "run"), [], 2.45)
-          .call(() => (atual = log(seg(4), nomeDo(r.rota), "", r.ia ? "ia" : "")), [], 2.6)
+          .add(viagem(fio("agente", r.usa), 0.6), 1.85)
+          .call(() => setNode(r.usa, "run"), [], 2.45)
+          .call(() => (atual = log(seg(4), quemResponde(r), "", r.ia ? "ia" : "")), [], 2.6)
           // a resposta do agente sai em pedaços, como o streaming de um modelo
           .fromTo(
             fala,
@@ -232,8 +234,8 @@ export const Hero = () => {
             },
             2.6
           )
-          .call(() => setNode(r.rota, "ok"), [], 3.55)
-          .add(viagem(fio(r.rota, "crm"), 0.6), 3.55)
+          .call(() => setNode(r.usa, "ok"), [], 3.55)
+          .add(viagem(fio(r.usa, "crm"), 0.6), 3.55)
           .call(() => setNode("crm", "run"), [], 4.15)
           .to(packet, { autoAlpha: 0, duration: 0.2 }, 4.15)
           .call(
@@ -270,7 +272,7 @@ export const Hero = () => {
           0
         );
       fios.forEach((f) => {
-        const at = f.from === "whatsapp" ? 0.18 : f.from === "roteador" ? 0.38 : 0.58;
+        const at = f.from === "whatsapp" ? 0.18 : f.from === "agente" ? 0.38 : 0.58;
         monta.fromTo(
           f.base,
           { strokeDasharray: "0 2000" },

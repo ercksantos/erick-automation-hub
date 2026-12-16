@@ -11,10 +11,10 @@ const svg = (children: ReactNode) => (
 
 export const FLOW_ICONS: Record<string, ReactNode> = {
   whatsapp: <WhatsIcon />,
-  roteador: svg(
+  base: svg(
     <>
-      <circle cx="5" cy="12" r="2" />
-      <path d="M7 12h4M11 12c2.5 0 3-6 6-6h2M11 12h8M11 12c2.5 0 3 6 6 6h2" />
+      <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+      <path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />
     </>
   ),
   agenda: svg(

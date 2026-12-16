@@ -51,29 +51,30 @@ export const HERO_PERGUNTA = "o que você faz pela minha empresa?";
 export type NoFluxo = { id: string; nome: string; tipo: string; x: number; y: number; ia?: boolean };
 export const HERO_NOS: NoFluxo[] = [
   { id: "whatsapp", nome: "WhatsApp", tipo: "gatilho", x: 0.11, y: 0.47 },
-  { id: "roteador", nome: "Roteador", tipo: "decide a rota", x: 0.37, y: 0.47 },
-  { id: "agenda", nome: "Agenda", tipo: "agente de IA", x: 0.63, y: 0.19, ia: true },
-  { id: "duvidas", nome: "Dúvidas", tipo: "agente de IA", x: 0.63, y: 0.47, ia: true },
+  { id: "agente", nome: "Agente de IA", tipo: "entende o pedido", x: 0.37, y: 0.47, ia: true },
+  { id: "agenda", nome: "Agenda", tipo: "horários livres", x: 0.63, y: 0.19 },
+  { id: "base", nome: "Informações", tipo: "dados da empresa", x: 0.63, y: 0.47 },
   { id: "equipe", nome: "Equipe", tipo: "pessoa assume", x: 0.63, y: 0.75 },
   { id: "crm", nome: "CRM", tipo: "lead e etapa", x: 0.89, y: 0.47 },
 ];
 export const HERO_FIOS: [string, string][] = [
-  ["whatsapp", "roteador"],
-  ["roteador", "agenda"],
-  ["roteador", "duvidas"],
-  ["roteador", "equipe"],
+  ["whatsapp", "agente"],
+  ["agente", "agenda"],
+  ["agente", "base"],
+  ["agente", "equipe"],
   ["agenda", "crm"],
-  ["duvidas", "crm"],
+  ["base", "crm"],
   ["equipe", "crm"],
 ];
 
-// Cada execução: a mensagem que chega, a rota que o roteador escolhe, o que sai dela e o que vai pro CRM.
-// "ia" marca a resposta escrita pelo agente (aparece em ciano no log).
+// Cada execução: a mensagem que chega, o que o agente usa para responder ("usa" e "passo"),
+// a resposta e o que vai pro CRM. "ia" marca a resposta escrita pelo agente (ciano no log).
 export const HERO_EXECUCOES = [
   {
     hora: "22:47",
     mensagem: "Vocês atendem sábado?",
-    rota: "duvidas",
+    usa: "base",
+    passo: "consulta as informações da empresa",
     saida: "Atendemos sim, das 8h às 12h. Quer marcar um horário?",
     ia: true,
     crm: "lead criado em Novo",
@@ -81,7 +82,8 @@ export const HERO_EXECUCOES = [
   {
     hora: "23:05",
     mensagem: "Tem horário na quinta à tarde?",
-    rota: "agenda",
+    usa: "agenda",
+    passo: "consulta a agenda",
     saida: "Tenho às 14h e às 16h. Qual fica melhor?",
     ia: true,
     crm: "lead movido para Agendamento",
@@ -89,7 +91,8 @@ export const HERO_EXECUCOES = [
   {
     hora: "07:12",
     mensagem: "Preciso de um orçamento para três unidades",
-    rota: "equipe",
+    usa: "equipe",
+    passo: "pede uma pessoa da equipe",
     saida: "conversa passada para a equipe, com o resumo",
     ia: false,
     crm: "lead movido para Qualificado",
@@ -119,7 +122,7 @@ export const SERVICOS: Servico[] = [
     id: "agente",
     verbo: "Atende",
     nome: "Agente de IA no WhatsApp",
-    faz: "Responde, tira dúvida, qualifica e agenda no WhatsApp oficial da empresa. Um roteador decide o caminho e cada agente cuida de um assunto.",
+    faz: "Responde, tira dúvida, qualifica e agenda no WhatsApp oficial da empresa. Consulta a agenda e as informações da empresa antes de responder.",
     resolve: "Cliente sem resposta fora do horário e equipe repetindo as mesmas respostas o dia inteiro.",
     naoFaz: "Não negocia como um vendedor e não inventa informação: responde só com o que a empresa definiu e chama uma pessoa quando precisa.",
   },
@@ -160,14 +163,14 @@ export const ROTAS: Rota[] = [
   { id: "agenda", nome: "Agenda", faz: "marca, remarca e confirma horários" },
   { id: "servicos", nome: "Serviços e valores", faz: "responde com o que a clínica definiu" },
   { id: "financeiro", nome: "Financeiro", faz: "envia recibo, link de pagamento e segunda via" },
-  { id: "equipe", nome: "Pessoa da equipe", faz: "assume o que o agente não deve resolver" },
+  { id: "equipe", nome: "Pessoa da equipe", faz: "assume o que a IA não deve resolver" },
 ];
 
-export const MENSAGENS_ROTEADOR = [
-  { texto: "Tem horário no sábado?", rota: "agenda", porque: "Pediu horário: vai para o agente que cuida da agenda." },
+export const MENSAGENS_TESTE = [
+  { texto: "Tem horário no sábado?", rota: "agenda", porque: "Pediu horário: o agente olha a agenda antes de responder." },
   { texto: "Quanto custa a limpeza de pele?", rota: "servicos", porque: "Pergunta sobre serviço: responde só com a tabela que a clínica cadastrou." },
-  { texto: "Preciso remarcar para terça", rota: "agenda", porque: "Remarcação também é agenda. O roteador não conversa, só escolhe o caminho." },
-  { texto: "Já paguei, pode mandar o recibo?", rota: "financeiro", porque: "Assunto de pagamento: vai para o agente do financeiro." },
+  { texto: "Preciso remarcar para terça", rota: "agenda", porque: "Remarcação também é agenda: troca o horário sem ocupar a recepção." },
+  { texto: "Já paguei, pode mandar o recibo?", rota: "financeiro", porque: "Assunto de pagamento: envia o recibo que já está no sistema." },
   { texto: "Fiquei com a pele vermelha depois da sessão", rota: "equipe", porque: "Assunto sensível: o agente não arrisca e chama alguém da equipe na hora." },
 ];
 
@@ -176,8 +179,8 @@ export const MENSAGENS_ROTEADOR = [
 export type Passo = { id: string; icone: string; nome: string; tipo: string; detalhe: string; hora: string; em: number };
 export const RASTRO: Passo[] = [
   { id: "gatilho", icone: "whatsapp", nome: "WhatsApp", tipo: "gatilho", detalhe: "mensagem nova de um contato que nunca falou com a clínica", hora: "22:47:02", em: 2 },
-  { id: "roteador", icone: "roteador", nome: "Roteador", tipo: "classifica", detalhe: "pergunta sobre serviço: vai para o agente de atendimento", hora: "22:47:03", em: 2 },
-  { id: "base", icone: "duvidas", nome: "Base de conhecimento", tipo: "consulta", detalhe: "limpeza de pele: cerca de 1 hora, começa com avaliação", hora: "22:47:04", em: 2 },
+  { id: "agente", icone: "agente", nome: "Agente de IA", tipo: "entende", detalhe: "pergunta sobre um serviço: vai consultar a base antes de responder", hora: "22:47:03", em: 2 },
+  { id: "base", icone: "base", nome: "Base de conhecimento", tipo: "consulta", detalhe: "limpeza de pele: cerca de 1 hora, começa com avaliação", hora: "22:47:04", em: 2 },
   { id: "agenda", icone: "agenda", nome: "Agenda", tipo: "ferramenta", detalhe: "horários livres: sábado de manhã e terça à tarde", hora: "22:47:06", em: 3 },
   { id: "reserva", icone: "agenda", nome: "Agenda", tipo: "ferramenta", detalhe: "reservado: sábado, 9h", hora: "22:48:12", em: 5 },
   { id: "crm", icone: "crm", nome: "CRM", tipo: "registro", detalhe: "lead criado com origem WhatsApp, etapa Agendado", hora: "22:48:13", em: 7 },

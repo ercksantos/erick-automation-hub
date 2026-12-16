@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CONVERSA_DEMO, MENSAGENS_ROTEADOR, RASTRO, ROTAS, SITE } from "@/content/site";
+import { CONVERSA_DEMO, MENSAGENS_TESTE, RASTRO, ROTAS, SITE } from "@/content/site";
 import { gsap, prefersReduced, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { FLOW_ICONS } from "./FlowIcons";
 import { CheckIcon, NodeMark } from "./NodeMark";
@@ -8,8 +8,8 @@ import { SecTag } from "./SecTag";
 
 // "Por dentro": a conversa de uma clínica às 22h47 e, ao lado, o rastro da execução.
 // Cada mensagem do agente só aparece depois que os passos por trás dela rodam
-// (roteador, base de conhecimento, agenda, CRM), então dá para ver as duas coisas
-// acontecendo juntas. Embaixo, um teste do roteador com outras mensagens.
+// (agente, base de conhecimento, agenda, CRM), então dá para ver as duas coisas
+// acontecendo juntas. Embaixo, um teste com outras mensagens.
 
 type Estado = "run" | "ok";
 const TODOS_OK = Object.fromEntries(RASTRO.map((p) => [p.id, "ok" as Estado]));
@@ -200,7 +200,7 @@ export const Inside = () => {
   );
 };
 
-/* ---------- teste do roteador: outra mensagem, outro caminho ---------- */
+/* ---------- teste: outra mensagem, outro caminho ---------- */
 
 const Tester = () => {
   const [pick, setPick] = useState<number | null>(null);
@@ -211,19 +211,19 @@ const Tester = () => {
     setPick(i);
     setLit(null);
     timer.current?.kill();
-    // o roteador "pensa" um instante antes de acender o caminho
-    timer.current = gsap.delayedCall(prefersReduced() ? 0 : 0.5, () => setLit(MENSAGENS_ROTEADOR[i].rota));
+    // o agente "pensa" um instante antes de acender o caminho
+    timer.current = gsap.delayedCall(prefersReduced() ? 0 : 0.5, () => setLit(MENSAGENS_TESTE[i].rota));
   };
   useLayoutEffect(() => () => void timer.current?.kill(), []);
 
-  const atual = pick == null ? null : MENSAGENS_ROTEADOR[pick];
+  const atual = pick == null ? null : MENSAGENS_TESTE[pick];
 
   return (
     <div className="tester">
       <div className="tester__ask">
-        <p className="tester__title">Teste o roteador: escolha outra mensagem</p>
+        <p className="tester__title">Teste o agente: escolha outra mensagem</p>
         <div className="tester__chips">
-          {MENSAGENS_ROTEADOR.map((m, i) => (
+          {MENSAGENS_TESTE.map((m, i) => (
             <button key={m.texto} type="button" className={`chip${pick === i ? " is-on" : ""}`} onClick={() => escolhe(i)}>
               {m.texto}
             </button>
@@ -247,12 +247,12 @@ const Tester = () => {
         <p className="tester__why" aria-live="polite">
           {lit && atual ? (
             <>
-              <code>roteador → {ROTAS.find((r) => r.id === lit)?.nome.toLowerCase()}</code> {atual.porque}
+              <code>agente → {ROTAS.find((r) => r.id === lit)?.nome.toLowerCase()}</code> {atual.porque}
             </>
           ) : pick != null ? (
-            <code>roteador classificando...</code>
+            <code>agente lendo a mensagem...</code>
           ) : (
-            "O roteador não conversa com o cliente: ele só decide o caminho."
+            "A IA só usa o que a empresa liberou. O que foge disso vai para uma pessoa."
           )}
         </p>
       </div>
