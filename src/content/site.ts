@@ -305,35 +305,58 @@ export const PROJETOS: Projeto[] = [
 ];
 
 /* ---------- Taveli: produto próprio em desenvolvimento ---------- */
-// Produto do Erick (não é da Yadah). Fonte: C:projetosparecer-descritivo (PLAN.md, PRODUCT.md).
-// Sem números de testes internos, sem link do app (beta fechado) e sem promessa de data além do
-// plano declarado: beta com as aulas de 2027.
+// Produto do Erick (não é da Yadah). Fontes: a LP em taveli.erickai.com.br e o PLAN.md em
+// C:\projetos\parecer-descritivo. Sem números internos (evals, limites, preços) e sem data além
+// do beta com as aulas de 2027. Atualizar "etapas" quando a tabela de Status do PLAN.md mudar.
 export const TAVELI = {
   nome: "Taveli",
-  status: "Em desenvolvimento",
+  url: "https://taveli.erickai.com.br",
+  demo: "https://taveli.erickai.com.br/demo",
+  status: "Em desenvolvimento · beta em 2027",
+  titulo: ["Você observa.", "O Taveli lembra."],
   lede:
-    "Um assistente para professoras de Educação Infantil. Ela registra o dia a dia da turma por áudio no WhatsApp, o Taveli organiza cada observação por criança e por campo de experiência da BNCC e, no fim do semestre, escreve o parecer descritivo só com o que foi observado de verdade.",
-  porque:
-    "Nasceu dentro de casa: minha mãe é professora de Educação Infantil. A dor dela não era escrever o parecer, era chegar ao fim do semestre sem registro de cada criança.",
-  pontos: [
-    "Registro por áudio ou texto no WhatsApp, sem instalar nada",
-    "Mapa da turma mostra quem está sem registro em cada campo",
-    "Parecer escrito só a partir das observações, entregue em Word",
-    "A IA nunca vê o nome nem a foto da criança",
+    "Um assistente para professoras de Educação Infantil. Ela manda um áudio no WhatsApp contando o que a criança fez, o Taveli anota na criança certa, organiza pelos campos de experiência da BNCC e, no fim do semestre, escreve o rascunho do parecer só com o que foi observado.",
+  dor: "O difícil não é escrever o parecer. É lembrar, em julho, o que cada criança fez em março.",
+  virada:
+    "As ferramentas que existem começam pelo fim: um chat que escreve com o que a professora ainda lembra. O Taveli começa no primeiro dia de aula.",
+  momentos: [
+    { quando: "Durante a aula", texto: "Um áudio de 20 segundos no WhatsApp. O Taveli reconhece a criança e o campo da BNCC e confirma na hora." },
+    { quando: "Nos momentos de calma", texto: "O mapa da turma mostra quem ficou sem registro, como convite para observar." },
+    { quando: "No fim do semestre", texto: "O rascunho do parecer sai só do que foi registrado, em Word. Frase sem observação por trás vira aviso, não invenção." },
   ],
+  privacidade:
+    "A IA nunca vê o nome da criança: os nomes viram códigos antes de qualquer IA, e o áudio é apagado assim que vira texto.",
+  origem:
+    "Nasceu dentro de casa: minha mãe é professora de Educação Infantil em Pelotas, RS, e cada tela foi desenhada ao lado dela.",
   conversa: [
-    { de: "prof", audio: "0:12", hora: "09:41" },
-    { de: "prof", texto: "O Davi montou a torre sozinho hoje e chamou os colegas pra ver", hora: "09:42" },
-    { de: "taveli", texto: "Registrado para Davi.\nCampo: O eu, o outro e o nós (EO)", hora: "09:42" },
-    { de: "taveli", texto: "Esta semana ainda falta registro de 4 crianças em Corpo, gestos e movimentos.", hora: "09:42" },
-  ] as { de: "prof" | "taveli"; texto?: string; audio?: string; hora: string }[],
+    { de: "prof", audio: "0:18", transcricao: "A Aurora hoje montou o quebra-cabeça sozinha e chamou a Lara pra ajudar.", hora: "10:01" },
+    { de: "taveli", texto: "Anotado para Aurora e Lara.\nO eu, o outro e o nós", hora: "10:01" },
+    { de: "prof", texto: "quem falta", hora: "10:02" },
+    { de: "taveli", texto: "Esta semana a Lara ainda não tem registro em Corpo, gestos e movimentos.", hora: "10:02" },
+  ] as { de: "prof" | "taveli"; texto?: string; audio?: string; transcricao?: string; hora: string }[],
+  // mapa da turma: 0 = sem registro; 1 a 3 = quanto mais, mais forte
+  campos: [
+    { sigla: "EO", nome: "O eu, o outro e o nós" },
+    { sigla: "CG", nome: "Corpo, gestos e movimentos" },
+    { sigla: "TS", nome: "Traços, sons, cores e formas" },
+    { sigla: "EF", nome: "Escuta, fala, pensamento e imaginação" },
+    { sigla: "ET", nome: "Espaços, tempos, quantidades, relações e transformações" },
+  ],
+  mapa: [
+    { crianca: "Aurora", registros: [3, 2, 2, 3, 1] },
+    { crianca: "Davi", registros: [2, 3, 0, 2, 2] },
+    { crianca: "Eloá", registros: [3, 1, 2, 2, 0] },
+    { crianca: "Lara", registros: [3, 0, 1, 2, 2] },
+    { crianca: "Miguel", registros: [1, 2, 3, 1, 2] },
+  ],
   etapas: [
-    { titulo: "Diário pelo WhatsApp", texto: "Áudio vira texto na minha própria infraestrutura e cada observação vai para a criança certa.", estado: "ok" },
-    { titulo: "Painel da turma", texto: "Hoje, crianças, mapa de lacunas e registro pelo celular, instalável como app.", estado: "ok" },
-    { titulo: "Parecer descritivo", texto: "Texto em quatro partes, sem frase repetida entre as crianças, exportado em Word.", estado: "ok" },
-    { titulo: "Fechamento do beta", texto: "Avisos de erro, saúde do sistema e os últimos ajustes antes das professoras entrarem.", estado: "run" },
-    { titulo: "Beta com professoras", texto: "Começa com as aulas de 2027, em turmas reais.", estado: "wait" },
-    { titulo: "Planejamento semanal", texto: "O próximo módulo, decidido junto com quem estiver usando.", estado: "wait" },
+    { titulo: "Diário pelo WhatsApp", texto: "Áudio ou texto, transcrito num servidor meu, com cada observação na criança certa.", estado: "ok" },
+    { titulo: "Mapa da turma", texto: "Cada criança e cada campo da BNCC numa grade só, para ver onde falta olhar.", estado: "ok" },
+    { titulo: "Parecer em Word", texto: "Rascunho em quatro partes, com cada parágrafo ligado às observações que o sustentam.", estado: "ok" },
+    { titulo: "Turma compartilhada", texto: "A colega registra pelo próprio WhatsApp e tudo cai na mesma turma.", estado: "ok" },
+    { titulo: "Planejamento semanal", texto: "A semana da turma com cara de calendário, no mesmo lugar dos registros.", estado: "ok" },
+    { titulo: "Beta com professoras", texto: "Página pública e demonstração no ar; o uso em sala começa com as aulas de 2027.", estado: "run" },
+    { titulo: "Lançamento aberto", texto: "Para qualquer professora de Educação Infantil, depois do beta.", estado: "wait" },
   ] as { titulo: string; texto: string; estado: "ok" | "run" | "wait" }[],
 };
 
